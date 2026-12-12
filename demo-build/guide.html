@@ -16,6 +16,13 @@
   .hero .links { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
   .hero a { color: var(--accent); background: #fff; text-decoration: none; font-weight: 600; padding: 10px 18px; border-radius: 10px; }
   .hero a.ghost { background: transparent; color: #fff; border: 1.5px solid #fff9; }
+  .hero .in { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; align-items: center; }
+  .qr-card { width: 184px; background: #fff; color: var(--ink); border-radius: 16px; padding: 10px 10px 12px; text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+  .qr-card img { display: block; width: 164px; height: 164px; }
+  .qr-card p { margin: 2px 0 0; font-size: 14px; font-weight: 600; line-height: 1.4; opacity: 1; }
+  .qr-card small { display: block; font-size: 12px; color: var(--muted); font-weight: 400; }
+  /* 手機上不顯示：用手機看這頁時，掃自己螢幕上的 QR Code 沒有意義，直接點按鈕就好 */
+  @media (max-width: 699px) { .hero .in { display: block; } .qr-card { display: none; } }
   nav { position: -webkit-sticky; position: sticky; top: 0; z-index: 1; background: #fffffff2; border-bottom: 1px solid var(--line); overflow-x: auto; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   nav::-webkit-scrollbar { display: none; }
   nav .in { display: flex; max-width: 760px; margin: 0 auto; padding: 0 10px; }
@@ -47,11 +54,17 @@
 </head>
 <body>
 <div class="hero"><div class="in">
+  <div>
   <h1>小店線上預約系統<br>店家使用說明</h1>
   <p>給美甲、美睫、寵物美容、按摩等預約制小店：客人點連結就能自己預約，您不用再一則一則回訊息排時間。</p>
   <div class="links">
     <a href="index.html">試用客人預約頁</a>
     <a class="ghost" href="admin.html">看老闆後台（密碼 demo1234）</a>
+  </div>
+  </div>
+  <div class="qr-card">
+    <img src="demo-qr.svg" width="164" height="164" alt="展示版預約頁的 QR Code，連到 https://yulin7526.github.io/booking-system/">
+    <p>用手機掃描<br>試用預約流程<small>展示版・範例資料</small></p>
   </div>
 </div></div>
 

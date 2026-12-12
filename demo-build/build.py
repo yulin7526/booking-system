@@ -36,4 +36,6 @@ for kid, preset in presets.items():
         print('wrote', (out / outname).relative_to(root))
 
 (out_root / 'guide.html').write_text((root / 'demo-build/guide.html').read_text())
-print('wrote demo/guide.html')
+import shutil
+shutil.copy(root / 'demo-build/assets/demo-qr.svg', out_root / 'demo-qr.svg')
+print('wrote demo/guide.html, demo/demo-qr.svg')
