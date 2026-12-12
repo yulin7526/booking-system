@@ -19,6 +19,9 @@
   nav { position: sticky; top: 0; z-index: 1; background: #fffffff2; border-bottom: 1px solid var(--line); overflow-x: auto; backdrop-filter: blur(6px); scrollbar-width: none; }
   nav::-webkit-scrollbar { display: none; }
   nav .in { display: flex; max-width: 760px; margin: 0 auto; padding: 0 10px; }
+  /* 置中：用 auto 邊距而不是 justify-content:center，手機上放不下時才能滑到第一個連結 */
+  nav a:first-child { margin-left: auto; }
+  nav a:last-child { margin-right: auto; }
   nav a { flex: none; padding: 12px 10px; color: var(--muted); text-decoration: none; font-size: 15px; white-space: nowrap; }
   nav a:hover, nav a.on { color: var(--accent); }
   main { padding-top: 8px; padding-bottom: 60px; }
