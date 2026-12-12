@@ -4,7 +4,7 @@
  * 資料存在 localStorage（瀏覽器）或記憶體（Node）。正式上線不需要這個檔案。
  */
 (function (root) {
-  var STORE_KEY = 'booking_demo_v1';
+  var STORE_KEY = 'booking_demo_v1' + (root.DEMO_ID ? '_' + root.DEMO_ID : '');
   var mem = {};
   var storage = {
     get: function () {

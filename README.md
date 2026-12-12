@@ -15,7 +15,7 @@
 | `src/Index.html` | 客人預約頁 |
 | `src/Admin.html` | 老闆管理後台（要輸入密碼） |
 | `src/appsscript.json` | 專案設定，包括台北時區和權限 |
-| `demo/` | 展示版，在瀏覽器就能玩，拿去給店家看 |
+| `demo/` | 展示版，分成美甲、美睫（`lash/`）、寵物美容（`pet/`）、按摩（`massage/`）四種，在瀏覽器就能玩，拿去給店家看 |
 | `demo-build/` | 產生展示版的腳本與自動測試（`node demo-build/test.js`） |
 | `.github/workflows/pages.yml` | 推送到 main 時自動跑測試，並把展示版發佈到 GitHub Pages |
 

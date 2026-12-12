@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>管理後台</title>
-<meta name="claude:search" content="小店線上預約系統的展示版。客人用手機選服務、日期與時段完成預約，老闆在管理後台查看預約、標記完成或取消、設定休假日。類似美甲、美髮店的線上訂位系統。">
+<meta name="claude:search" content="小店線上預約系統的展示版。客人用手機選服務、日期與時段完成預約，老闆在管理後台查看預約、標記完成或取消、設定休假日。適用美甲、美睫、寵物美容、按摩等預約制小店。">
 <style>
   :root { --accent: #b5655b; --ink: #2b2522; --muted: #8a7f7a; --line: #ece5e1; --bg: #faf7f5; --card: #fff;
     --ok: #2e7d4f; --warn: #b7791f; --danger: #c0392b; }
@@ -61,8 +61,9 @@
   .closed-list div { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
   [hidden] { display: none !important; }
 </style>
-<style>.demo-tip{background:#2b2522;color:#fff;font-size:13px;text-align:center;padding:8px 12px;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif}.demo-tip a{color:#ffd8cf;margin-left:6px}.demo-tip button{background:none;border:1px solid #fff6;color:#fff;border-radius:6px;font-size:12px;margin-left:8px;cursor:pointer}</style>
+<style>.demo-tip{background:#2b2522;color:#fff;font-size:13px;text-align:center;padding:8px 12px;line-height:1.9;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif}.demo-tip a{color:#ffd8cf;margin-left:6px}.demo-tip button{background:none;border:1px solid #fff6;color:#fff;border-radius:6px;font-size:12px;margin-left:8px;cursor:pointer}.demo-tip .kinds{display:block;font-size:12px;opacity:.85}.demo-tip .kinds a{margin:0 4px}</style>
 <script>try{window.confirm=function(){return true}}catch(e){}</script>
+<script>window.DEMO_ID="nail";window.DEMO_PRESET={"label": "美甲", "settings": {}, "services": [], "note": "想做聖誕款 🎄"};</script>
 <script>
 /*
  * 展示版／測試用：在瀏覽器或 Node 裡模擬 Google Apps Script 的
@@ -70,7 +71,7 @@
  * 資料存在 localStorage（瀏覽器）或記憶體（Node）。正式上線不需要這個檔案。
  */
 (function (root) {
-  var STORE_KEY = 'booking_demo_v1';
+  var STORE_KEY = 'booking_demo_v1' + (root.DEMO_ID ? '_' + root.DEMO_ID : '');
   var mem = {};
   var storage = {
     get: function () {
@@ -666,7 +667,11 @@ function notifyOwner_(s, b) {
   var set = sheet_(SHEET.SETTINGS), v = set.getDataRange().getDisplayValues();
   v.forEach(function (r, i) {
     if (r[0] === '管理密碼') set.getRange(i + 1, 2).setValue('demo1234');
+    var preset = window.DEMO_PRESET && window.DEMO_PRESET.settings;
+    if (preset && preset[r[0]] != null) set.getRange(i + 1, 2).setValue(preset[r[0]]);
   });
+  var svcRows = window.DEMO_PRESET && window.DEMO_PRESET.services;
+  if (svcRows && svcRows.length) sheet_(SHEET.SERVICES).getRange(2, 1, svcRows.length, 4).setValues(svcRows);
   var today = todayStr_(), bk = sheet_(SHEET.BOOKINGS);
   var samples = [
     [-6, '11:00', 'S2', '陳怡君', '0912000111', '已完成'],
@@ -686,7 +691,7 @@ function notifyOwner_(s, b) {
     if (date.slice(0, 7) !== today.slice(0, 7) && s[0] < 0) return;
     var svc = svcs.filter(function (x) { return x.id === s[2]; })[0];
     bk.appendRow(['DEMO' + i, date, s[1], fromMin_(toMin_(s[1]) + svc.duration), svc.name, String(svc.price),
-      s[3], s[4], i === 6 ? '想做聖誕款 🎄' : '', s[5], addDays_(today, s[0] - 3) + ' 21:0' + i]);
+      s[3], s[4], i === 6 ? ((window.DEMO_PRESET && window.DEMO_PRESET.note) || '第一次來，想先諮詢') : '', s[5], addDays_(today, s[0] - 3) + ' 21:0' + i]);
   });
   window.MockApi = window;
 })();
