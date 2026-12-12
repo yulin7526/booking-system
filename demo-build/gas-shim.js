@@ -130,6 +130,9 @@
     return { get: function (k) { return cache[k] || null; }, put: function (k, v) { cache[k] = v; } };
   } };
 
+  root.__activeUser = 'owner@example.com';
+  root.Session = { getActiveUser: function () { return { getEmail: function () { return root.__activeUser; } }; } };
+
   root.MailApp = { sendEmail: function (o) { (root.__sentMail = root.__sentMail || []).push(o); } };
 
   root.__gasShim = {

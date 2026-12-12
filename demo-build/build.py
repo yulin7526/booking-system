@@ -22,7 +22,7 @@ for kid, preset in presets.items():
         f'<a href="{up}{"" if k == "nail" else k + "/"}index.html">{p["label"]}</a>'
         for k, p in presets.items() if k != kid)
     tips = {
-        'Index': '展示版・資料只存在你的瀏覽器<a href="admin.html">老闆後台 →</a>' + reset + f'<span class="kinds">{kinds}</span>',
+        'Index': f'展示版・資料只存在你的瀏覽器<a href="admin.html">老闆後台 →</a><a href="{up}guide.html">使用說明</a>' + reset + f'<span class="kinds">{kinds}</span>',
         'Admin': '展示版・密碼 <b>demo1234</b><a href="index.html">← 客人預約頁</a>' + reset,
     }
     cfg = f'<script>window.DEMO_ID={json.dumps(kid)};window.DEMO_PRESET={json.dumps(preset, ensure_ascii=False)};</script>\n'
@@ -34,3 +34,6 @@ for kid, preset in presets.items():
         html = html.replace('<body>', '<body>\n<div class="demo-tip">' + tips[name] + '</div>', 1)
         (out / outname).write_text(html)
         print('wrote', (out / outname).relative_to(root))
+
+(out_root / 'guide.html').write_text((root / 'demo-build/guide.html').read_text())
+print('wrote demo/guide.html')

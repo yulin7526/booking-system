@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小店線上預約系統｜店家使用說明</title>
+<style>
+  :root { --accent: #b5655b; --soft: #f6ebe8; --ink: #2b2522; --muted: #6f6560; --line: #ece5e1; --bg: #faf7f5; }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.7; font-size: 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+  .hero { background: var(--accent); color: #fff; padding: 48px 20px 40px; }
+  .hero .in, main { max-width: 760px; margin: 0 auto; }
+  .hero h1 { font-size: clamp(28px, 6vw, 40px); line-height: 1.2; margin: 0 0 12px; }
+  .hero p { margin: 0; font-size: 17px; opacity: .95; }
+  .hero .links { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .hero a { color: var(--accent); background: #fff; text-decoration: none; font-weight: 600; padding: 10px 18px; border-radius: 10px; }
+  .hero a.ghost { background: transparent; color: #fff; border: 1.5px solid #fff9; }
+  nav { position: sticky; top: 0; background: #fffffff2; border-bottom: 1px solid var(--line); overflow-x: auto; white-space: nowrap; padding: 0 12px; backdrop-filter: blur(6px); }
+  nav a { display: inline-block; padding: 12px 10px; color: var(--muted); text-decoration: none; font-size: 15px; }
+  main { padding: 8px 20px 60px; }
+  section { padding: 28px 0 8px; border-bottom: 1px solid var(--line); scroll-margin-top: 56px; }
+  h2 { font-size: 22px; margin: 0 0 12px; }
+  h3 { font-size: 17px; margin: 18px 0 6px; }
+  .steps { list-style: none; padding: 0; margin: 0; counter-reset: s; display: grid; gap: 10px; }
+  .steps li { counter-increment: s; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 12px 52px; position: relative; }
+  .steps li::before { content: counter(s); position: absolute; left: 14px; top: 12px; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-size: 14px; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+  .box { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 10px 0; }
+  .promise { background: var(--soft); border: 0; }
+  .promise li { margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); font-size: 15px; }
+  th, td { text-align: left; padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+  th { background: #f4eeeb; border-top: 0; }
+  details { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 8px 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 8px 0 0; color: var(--muted); }
+  footer { color: var(--muted); font-size: 14px; padding: 24px 0; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="hero"><div class="in">
+  <h1>小店線上預約系統<br>店家使用說明</h1>
+  <p>給美甲、美睫、寵物美容、按摩等預約制小店：客人點連結就能自己預約，您不用再一則一則回訊息排時間。</p>
+  <div class="links">
+    <a href="index.html">試用客人預約頁</a>
+    <a class="ghost" href="admin.html">看老闆後台（密碼 demo1234）</a>
+  </div>
+</div></div>
+
+<nav>
+  <a href="#customer">客人怎麼預約</a><a href="#owner">老闆怎麼用</a><a href="#change">修改設定</a>
+  <a href="#security">資料與安全</a><a href="#plan">試用與停用</a><a href="#faq">常見問題</a><a href="#about">關於開發者</a>
+</nav>
+
+<main>
+<section id="customer">
+  <h2>客人怎麼預約（不用下載、不用註冊）</h2>
+  <ol class="steps">
+    <li>從您的 <b>IG 簡介、LINE 自動回覆或店內 QR Code</b> 點開預約連結</li>
+    <li>選服務項目，畫面會顯示時長和價格</li>
+    <li>選日期和時間：公休日、休假日、已經被約走的時段會自動隱藏，不會重複預約</li>
+    <li>填姓名和手機，按「確認預約」，畫面會顯示預約編號，請客人截圖保存</li>
+  </ol>
+  <p>客人要改期或取消時，請客人直接聯絡您，由您在後台處理。這樣可以避免有人惡意取消別人的預約。</p>
+</section>
+
+<section id="owner">
+  <h2>老闆每天怎麼用</h2>
+  <h3>早上開店前：看今天有誰要來</h3>
+  <ol class="steps">
+    <li>打開<b>後台網址</b>（設定好後會給您，建議加入手機主畫面），輸入管理密碼</li>
+    <li>「今天」分頁會依時間列出客人、服務、電話和備註，點電話可以直接撥打</li>
+  </ol>
+  <h3>服務結束後：按一下狀態</h3>
+  <table>
+    <tr><th>按鈕</th><th>什麼時候按</th><th>會發生什麼</th></tr>
+    <tr><td>✓ 完成</td><td>服務做完</td><td>計入本月營收</td></tr>
+    <tr><td>未到</td><td>客人沒來也沒通知</td><td>留下紀錄，方便您判斷這位客人</td></tr>
+    <tr><td>取消預約</td><td>客人來電取消</td><td>這個時段會<b>重新開放</b>給其他人預約</td></tr>
+  </table>
+  <h3>臨時休假</h3>
+  <p>在後台下方的「休假日設定」選日期，按「加入」，客人就無法預約那天。如果那天已經有人預約，請記得聯絡客人。</p>
+  <h3>有新預約時通知您</h3>
+  <p>可以設定一個 Email，有新預約時自動寄信通知（手機的 Gmail App 會跳出通知）。</p>
+</section>
+
+<section id="change">
+  <h2>想改價格、服務或營業時間？</h2>
+  <div class="box">
+    <b>方法 1（推薦）：</b>傳 LINE 告訴負責維護的人，例如「美甲單色改成 $900」，平日 24 小時內幫您改好。<br>
+    <b>方法 2：</b>自己打開系統的 Google 試算表，在「服務」或「設定」工作表直接修改，存檔後客人頁面重新整理就會更新。
+  </div>
+  <p>可以修改的項目：店名、介紹、地址、電話、營業時間、時段間隔、可預約天數、最少要提前幾小時預約、同時可以服務幾位客人、每週公休日、主題顏色、服務項目、時長和價格。</p>
+</section>
+
+<section id="security">
+  <h2>資料與安全</h2>
+  <div class="box promise">
+    <b>我們的承諾</b>
+    <ul>
+      <li><b>絕不會</b>向您索取 Google、Instagram、LINE 或任何帳號的密碼</li>
+      <li><b>絕不會</b>要您提供銀行帳戶、信用卡、提款卡或簡訊驗證碼</li>
+      <li><b>絕不會</b>在試用前收取任何費用、保證金或押金</li>
+      <li>客人的資料只用在您店裡的預約，<b>不會販售、分享或另作他用</b></li>
+    </ul>
+  </div>
+  <h3>資料存在哪裡？誰看得到？</h3>
+  <p>所有預約資料都存在一份 <b>Google 試算表</b>裡，放在 Google 的伺服器上。只有試算表的擁有者，以及擁有者授權的人才看得到。客人的預約頁<b>看不到</b>其他人的姓名或電話，只會看到哪些時段還有空。</p>
+  <h3>系統做了哪些保護？</h3>
+  <table>
+    <tr><th>風險</th><th>系統怎麼防</th></tr>
+    <tr><td>別人進入後台</td><td>後台需要密碼，至少 8 個字元；系統拒絕使用預設密碼；連續輸錯 10 次會暫停登入 10 分鐘</td></tr>
+    <tr><td>同一時段被兩個人約走</td><td>送出時重新檢查，同一時間只會有一個人成功</td></tr>
+    <tr><td>有人亂灌假預約</td><td>同一支電話同一天只能約一次，最多同時 3 筆未來預約；全店 10 分鐘內最多 15 筆新預約；會擋下自動填表的機器人</td></tr>
+    <tr><td>惡意輸入讓試算表出問題</td><td>客人輸入的內容一律當作純文字儲存，不會被當成公式執行</td></tr>
+    <tr><td>後台被其他網站嵌入詐騙</td><td>後台禁止被其他網站嵌入</td></tr>
+    <tr><td>個資留存太久</td><td>預約頁會告知客人資料的用途；6 個月前的預約可以一鍵刪除</td></tr>
+  </table>
+  <h3>您需要配合的 3 件事</h3>
+  <ol class="steps">
+    <li>管理密碼至少 8 個字元，<b>不要和其他帳號用同一組</b>，也不要寫在店裡看得到的地方</li>
+    <li>不要把後台網址或試算表分享給員工以外的人；員工離職時請通知我們更換密碼</li>
+    <li>客人的電話只用來聯絡預約，不要拿去做其他用途</li>
+  </ol>
+  <p>系統的原始程式碼公開在 <a href="https://github.com/yulin7526/booking-system">GitHub</a>，任何人都可以檢查。程式碼裡<b>沒有</b>任何店家或客人的資料。</p>
+</section>
+
+<section id="plan">
+  <h2>試用與停用</h2>
+  <ol class="steps">
+    <li><b>免費試用 7 天</b>：服務項目、價格、營業時間都會幫您設定好，試用期間不收任何費用</li>
+    <li>試用滿意才開始付費。費用和付款方式會在開始前<b>用文字寫清楚</b>給您確認，<b>不綁約</b></li>
+    <li>想停用時說一聲就好，我們會把<b>完整的預約資料（Google 試算表）交給您</b>，然後關閉系統</li>
+  </ol>
+</section>
+
+<section id="faq">
+  <h2>常見問題</h2>
+  <details><summary>我已經在用 LINE 接預約，還需要這個嗎？</summary>
+    <p>LINE 可以繼續用。把預約連結放進 LINE 官方帳號的自動回覆，客人問「幾點有空」時就能自己選時間，您不用再來回對時間。</p></details>
+  <details><summary>預約頁上方為什麼有一行 Google 的提示？</summary>
+    <p>系統架在 Google Apps Script 上，Google 會在頁面上方顯示「此應用程式是由 Google Apps Script 使用者建立」。這是 Google 的固定提示，無法移除，不是錯誤，也不代表有危險。</p></details>
+  <details><summary>客人可以自己取消或改期嗎？</summary>
+    <p>目前請客人直接聯絡您，由您在後台處理，避免有人亂取消別人的預約。</p></details>
+  <details><summary>可以收訂金或線上付款嗎？</summary>
+    <p>目前沒有線上付款功能，系統只處理預約。</p></details>
+  <details><summary>有兩位美甲師可以用嗎？</summary>
+    <p>可以。把「同時段可接待人數」設成 2，同一個時段就可以約兩位客人。</p></details>
+  <details><summary>系統會當機或不見嗎？</summary>
+    <p>系統跑在 Google 的服務上，穩定性和 Google 試算表一樣。資料都在試算表裡，隨時可以下載備份。</p></details>
+</section>
+
+<section id="about">
+  <h2>關於開發者</h2>
+  <p>這套系統由一位新北市的大學資管系學生開發和維護，是開發者正在嘗試的副業。規模不大，但每家店都會親自設定、親自回覆。</p>
+  <p>想確認對方身分，可以直接要求見面，請開發者當場用手機展示系統；或在試用期間先觀察，滿意再決定。</p>
+</section>
+
+<footer>本頁上的展示版都是範例資料，店名和客人姓名皆為虛構。</footer>
+</main>
+</body>
+</html>

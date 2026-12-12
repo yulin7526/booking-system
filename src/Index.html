@@ -119,7 +119,10 @@
       <input id="tel" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="0912345678">
       <label for="note">備註（選填）</label>
       <textarea id="note" maxlength="200" placeholder="例如：想做的款式、需要卸甲…"></textarea>
-      <p class="privacy">您的姓名與電話僅用於本次預約聯繫，不會提供給第三方。</p>
+      <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">
+        <label for="website">請勿填寫此欄</label><input id="website" tabindex="-1" autocomplete="off">
+      </div>
+      <p class="privacy">您的姓名與電話僅用於本次預約聯繫，不會提供給第三方，並會在服務完成約半年後刪除。</p>
       <div class="err" id="err"></div>
     </section>
   </div>
@@ -273,7 +276,7 @@
     var btn = this; btn.disabled = true; btn.textContent = '送出中…'; $('err').textContent = '';
     api('createBooking', {
       serviceId: state.svc.id, date: state.date, time: state.time,
-      name: $('name').value, phone: $('tel').value, note: $('note').value,
+      name: $('name').value, phone: $('tel').value, note: $('note').value, website: $('website').value,
     }).then(function (r) {
       $('dId').textContent = r.id; $('dDate').textContent = pretty(r.date);
       $('dTime').textContent = r.time + '～' + r.end; $('dSvc').textContent = r.serviceName + '（' + money(r.price) + '）';

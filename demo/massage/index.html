@@ -219,6 +219,9 @@
     return { get: function (k) { return cache[k] || null; }, put: function (k, v) { cache[k] = v; } };
   } };
 
+  root.__activeUser = 'owner@example.com';
+  root.Session = { getActiveUser: function () { return { getEmail: function () { return root.__activeUser; } }; } };
+
   root.MailApp = { sendEmail: function (o) { (root.__sentMail = root.__sentMail || []).push(o); } };
 
   root.__gasShim = {
@@ -241,6 +244,14 @@
 const TZ = 'Asia/Taipei';
 const SHEET = { SETTINGS: '設定', SERVICES: '服務', BOOKINGS: '預約', CLOSED: '休假日' };
 const STATUS = { BOOKED: '已預約', DONE: '已完成', CANCELLED: '已取消', NOSHOW: '未到' };
+
+// 安全設定
+const DEFAULT_PASSWORD = 'change-me-1234';    // 公開在 GitHub 上，所以禁止使用
+const MIN_PASSWORD_LENGTH = 8;
+const MAX_LOGIN_FAILS = 10;                   // 10 分鐘內錯誤 10 次就暫停登入
+const MAX_BOOKINGS_PER_10_MIN = 15;           // 全店 10 分鐘內最多 15 筆新預約（防灌單）
+const MAX_FUTURE_BOOKINGS_PER_PHONE = 3;      // 同一支電話最多同時有 3 筆未來預約
+const KEEP_BOOKINGS_DAYS = 180;               // 「清除舊預約」會刪掉 180 天前的資料
 
 const BOOKING_HEADERS = ['預約編號', '日期', '開始時間', '結束時間', '服務', '金額', '姓名', '電話', '備註', '狀態', '建立時間'];
 const SERVICE_HEADERS = ['服務ID', '服務名稱', '時長(分鐘)', '價格', '啟用'];
@@ -277,7 +288,7 @@ const DEFAULT_SETTINGS = [
   ['同時段可接待人數', '1'],
   ['每週公休', '週一'],
   ['主題色', '#b5655b'],
-  ['管理密碼', 'change-me-1234'],
+  ['管理密碼', DEFAULT_PASSWORD],
   ['新預約通知Email', ''],
 ];
 
@@ -293,16 +304,19 @@ const DEFAULT_SERVICES = [
 function doGet(e) {
   const isAdmin = e && e.parameter && e.parameter.page === 'admin';
   const s = getSettings_();
-  return HtmlService.createHtmlOutputFromFile(isAdmin ? 'Admin' : 'Index')
+  const page = HtmlService.createHtmlOutputFromFile(isAdmin ? 'Admin' : 'Index')
     .setTitle(s.shopName + (isAdmin ? '｜管理後台' : '｜線上預約'))
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  // 只有客人預約頁可以嵌入店家自己的網站；管理後台禁止被其他網站嵌入（防點擊劫持）
+  if (!isAdmin) page.setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  return page;
 }
 
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('預約系統')
     .addItem('初始化／修復工作表', 'setup')
+    .addItem('清除 ' + KEEP_BOOKINGS_DAYS + ' 天前的舊預約（個資保護）', 'cleanupOldBookings')
     .addToUi();
 }
 
@@ -338,6 +352,8 @@ function getAvailableSlots(date, serviceId) {
 /** 建立預約。form = {date, time, serviceId, name, phone, note} */
 function createBooking(form) {
   form = form || {};
+  // 隱藏欄位：真人看不到也不會填，被機器人填了就拒絕
+  if (form.website) throw new Error('送出失敗，請重新整理頁面後再試');
   const name = clean_(form.name, 30);
   const phone = String(form.phone || '').replace(/[\s\-()]/g, '');
   const note = clean_(form.note, 200);
@@ -350,9 +366,20 @@ function createBooking(form) {
   const time = String(form.time || '');
   if (!isBookableDate_(date, s)) throw new Error('這一天無法預約，請選擇其他日期');
 
+  const cache = CacheService.getScriptCache();
+  const recent = Number(cache.get('recent_bookings') || 0);
+  if (recent >= MAX_BOOKINGS_PER_10_MIN) throw new Error('目前預約人數較多，請稍後再試，或直接聯絡店家');
+
   const lock = LockService.getScriptLock();
   lock.waitLock(15000); // 避免兩個人同時搶到同一個時段
   try {
+    const today = todayStr_();
+    const futureOfPhone = allBookings_().filter(function (b) {
+      return b.phone === phone && b.date >= today && b.status === STATUS.BOOKED;
+    }).length;
+    if (futureOfPhone >= MAX_FUTURE_BOOKINGS_PER_PHONE) {
+      throw new Error('這支電話已經有 ' + futureOfPhone + ' 筆尚未到期的預約，如需再預約請直接聯絡店家');
+    }
     const dayBookings = activeBookingsOn_(date);
     if (dayBookings.some(function (b) { return b.phone === phone; })) {
       throw new Error('這支電話當天已經有預約了，如需更改請直接聯絡店家');
@@ -366,6 +393,7 @@ function createBooking(form) {
       Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm')];
     sheet_(SHEET.BOOKINGS).appendRow(row.map(safeCell_));
     SpreadsheetApp.flush();
+    cache.put('recent_bookings', String(recent + 1), 600);
 
     notifyOwner_(s, { id: id, date: date, time: time, end: end, service: svc.name, price: svc.price, name: name, phone: phone, note: note });
     return { id: id, date: date, time: time, end: end, serviceName: svc.name, price: svc.price, name: name };
@@ -452,6 +480,7 @@ function adminRemoveClosedDate(pw, date) {
 
 /** 建立（或補齊）所有工作表。重複執行不會刪掉既有資料。 */
 function setup() {
+  requireOwner_();
   const ss = SpreadsheetApp.getActive();
   ss.setSpreadsheetTimeZone(TZ);
 
@@ -484,7 +513,36 @@ function setup() {
   if (sheet1 && ss.getSheets().length > 1 && sheet1.getLastRow() === 0) ss.deleteSheet(sheet1);
 
   ss.setActiveSheet(settings);
-  return '完成！請到「設定」工作表修改店家資料與管理密碼。';
+  return showMessage_('完成！請到「設定」工作表修改店家資料，並把管理密碼改成至少 ' + MIN_PASSWORD_LENGTH + ' 個字元。');
+}
+
+/** 刪除很久以前的預約，避免無限期保存客人的姓名與電話（個資法：用完就刪） */
+function cleanupOldBookings() {
+  requireOwner_();
+  const cutoff = addDays_(todayStr_(), -KEEP_BOOKINGS_DAYS);
+  const sh = sheet_(SHEET.BOOKINGS);
+  const v = sh.getDataRange().getDisplayValues();
+  let n = 0;
+  for (let i = v.length - 1; i >= 1; i--) {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(v[i][1]) && v[i][1] < cutoff) { sh.deleteRow(i + 1); n++; }
+  }
+  return showMessage_('已刪除 ' + n + ' 筆 ' + cutoff + ' 以前的預約。');
+}
+
+/**
+ * 只允許擁有者本人（從試算表選單或 Apps Script 編輯器）執行。
+ * Apps Script 網頁應用程式會開放「所有名稱不是底線結尾的函式」給網頁呼叫，
+ * 匿名訪客呼叫時拿不到 email，就會被擋下。
+ */
+function requireOwner_() {
+  let email = '';
+  try { email = Session.getActiveUser().getEmail(); } catch (e) { email = ''; }
+  if (!email) throw new Error('這個功能只能由擁有者在試算表選單或 Apps Script 編輯器執行');
+}
+
+function showMessage_(text) {
+  try { SpreadsheetApp.getUi().alert(text); } catch (e) { /* 在編輯器執行時沒有 UI，忽略 */ }
+  return text;
 }
 
 function ensureSheet_(ss, name, headers) {
@@ -650,9 +708,13 @@ function randomCode_(n) {
 function checkPassword_(pw) {
   const cache = CacheService.getScriptCache();
   const fails = Number(cache.get('login_fails') || 0);
-  if (fails >= 10) throw new Error('密碼錯誤次數太多，請 10 分鐘後再試');
+  if (fails >= MAX_LOGIN_FAILS) throw new Error('密碼錯誤次數太多，請 10 分鐘後再試');
   const real = getSettings_().adminPassword;
   if (!real) throw new Error('尚未設定管理密碼，請到試算表「設定」工作表設定');
+  // 預設密碼公開在 GitHub 上，太短的密碼也容易被猜中：一律不准登入，直到店家改掉
+  if (real === DEFAULT_PASSWORD || real.length < MIN_PASSWORD_LENGTH) {
+    throw new Error('為了安全，請先到試算表「設定」把管理密碼改成至少 ' + MIN_PASSWORD_LENGTH + ' 個字元，且不能是預設密碼');
+  }
   if (String(pw) !== real) {
     cache.put('login_fails', String(fails + 1), 600);
     throw new Error('密碼錯誤');
@@ -721,7 +783,7 @@ function notifyOwner_(s, b) {
 </script>
 </head>
 <body>
-<div class="demo-tip">展示版・資料只存在你的瀏覽器<a href="admin.html">老闆後台 →</a><button onclick="if(confirm('清除展示資料並重新開始？')){__gasShim.reset();location.reload()}">重置</button><span class="kinds">其他行業：<a href="../index.html">美甲</a><a href="../lash/index.html">美睫</a><a href="../pet/index.html">寵物美容</a></span></div>
+<div class="demo-tip">展示版・資料只存在你的瀏覽器<a href="admin.html">老闆後台 →</a><a href="../guide.html">使用說明</a><button onclick="if(confirm('清除展示資料並重新開始？')){__gasShim.reset();location.reload()}">重置</button><span class="kinds">其他行業：<a href="../index.html">美甲</a><a href="../lash/index.html">美睫</a><a href="../pet/index.html">寵物美容</a></span></div>
 <div class="wrap">
   <div id="loading" class="loading">載入中…</div>
 
@@ -756,7 +818,10 @@ function notifyOwner_(s, b) {
       <input id="tel" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="0912345678">
       <label for="note">備註（選填）</label>
       <textarea id="note" maxlength="200" placeholder="例如：想做的款式、需要卸甲…"></textarea>
-      <p class="privacy">您的姓名與電話僅用於本次預約聯繫，不會提供給第三方。</p>
+      <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">
+        <label for="website">請勿填寫此欄</label><input id="website" tabindex="-1" autocomplete="off">
+      </div>
+      <p class="privacy">您的姓名與電話僅用於本次預約聯繫，不會提供給第三方，並會在服務完成約半年後刪除。</p>
       <div class="err" id="err"></div>
     </section>
   </div>
@@ -910,7 +975,7 @@ function notifyOwner_(s, b) {
     var btn = this; btn.disabled = true; btn.textContent = '送出中…'; $('err').textContent = '';
     api('createBooking', {
       serviceId: state.svc.id, date: state.date, time: state.time,
-      name: $('name').value, phone: $('tel').value, note: $('note').value,
+      name: $('name').value, phone: $('tel').value, note: $('note').value, website: $('website').value,
     }).then(function (r) {
       $('dId').textContent = r.id; $('dDate').textContent = pretty(r.date);
       $('dTime').textContent = r.time + '～' + r.end; $('dSvc').textContent = r.serviceName + '（' + money(r.price) + '）';
