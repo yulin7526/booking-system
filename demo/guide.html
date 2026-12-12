@@ -9,16 +9,19 @@
   * { box-sizing: border-box; min-width: 0; }
   body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.7; font-size: 16px;
     font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
-  .hero { background: var(--accent); color: #fff; padding: 48px 20px 40px; }
-  .hero .in, main { max-width: 760px; margin: 0 auto; }
+  .hero { background: var(--accent); color: #fff; padding: 48px 0 40px; }
+  .hero .in, main { max-width: 760px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
   .hero h1 { font-size: clamp(28px, 6vw, 40px); line-height: 1.2; margin: 0 0 12px; }
   .hero p { margin: 0; font-size: 17px; opacity: .95; }
   .hero .links { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
   .hero a { color: var(--accent); background: #fff; text-decoration: none; font-weight: 600; padding: 10px 18px; border-radius: 10px; }
   .hero a.ghost { background: transparent; color: #fff; border: 1.5px solid #fff9; }
-  nav { position: sticky; top: 0; background: #fffffff2; border-bottom: 1px solid var(--line); overflow-x: auto; white-space: nowrap; padding: 0 12px; backdrop-filter: blur(6px); }
-  nav a { display: inline-block; padding: 12px 10px; color: var(--muted); text-decoration: none; font-size: 15px; }
-  main { padding: 8px 20px 60px; }
+  nav { position: sticky; top: 0; z-index: 1; background: #fffffff2; border-bottom: 1px solid var(--line); overflow-x: auto; backdrop-filter: blur(6px); scrollbar-width: none; }
+  nav::-webkit-scrollbar { display: none; }
+  nav .in { display: flex; max-width: 760px; margin: 0 auto; padding: 0 10px; }
+  nav a { flex: none; padding: 12px 10px; color: var(--muted); text-decoration: none; font-size: 15px; white-space: nowrap; }
+  nav a:hover, nav a.on { color: var(--accent); }
+  main { padding-top: 8px; padding-bottom: 60px; }
   section { padding: 28px 0 8px; border-bottom: 1px solid var(--line); scroll-margin-top: 56px; }
   h2 { font-size: 22px; margin: 0 0 12px; }
   h3 { font-size: 17px; margin: 18px 0 6px; }
@@ -49,10 +52,15 @@
   </div>
 </div></div>
 
-<nav>
-  <a href="#customer">客人怎麼預約</a><a href="#owner">老闆怎麼用</a><a href="#change">修改設定</a>
-  <a href="#security">資料與安全</a><a href="#plan">費用・試用與停用</a><a href="#faq">常見問題</a><a href="#about">關於開發者</a>
-</nav>
+<nav><div class="in">
+  <a href="#customer">客人怎麼預約</a>
+  <a href="#owner">老闆怎麼用</a>
+  <a href="#change">修改設定</a>
+  <a href="#security">資料與安全</a>
+  <a href="#plan">費用・試用與停用</a>
+  <a href="#faq">常見問題</a>
+  <a href="#about">關於開發者</a>
+</div></nav>
 
 <main>
 <section id="customer">
@@ -164,5 +172,19 @@
 
 <footer>本頁上的展示版都是範例資料，店名和客人姓名皆為虛構。</footer>
 </main>
+<script>
+{
+  const links = [...document.querySelectorAll('nav a')];
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    links.forEach(a => {
+      const on = a.getAttribute('href') === '#' + e.target.id;
+      a.classList.toggle('on', on);
+      if (on) a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+  }), { rootMargin: '-60px 0px -70% 0px' });
+  document.querySelectorAll('main section').forEach(sec => io.observe(sec));
+}
+</script>
 </body>
 </html>
