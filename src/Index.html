@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>線上預約</title>
+<style>
+  :root {
+    --accent: #b5655b;
+    --accent-soft: #f6ebe8;
+    --ink: #2b2522;
+    --muted: #8a7f7a;
+    --line: #ece5e1;
+    --bg: #faf7f5;
+    --card: #ffffff;
+    --danger: #c0392b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 0 16px 120px; }
+  header { padding: 32px 4px 20px; }
+  header h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: .02em; }
+  header p { margin: 0; color: var(--muted); font-size: 14px; }
+  header .meta { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); }
+  header .meta a { color: inherit; }
+
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 16px; margin-bottom: 14px; }
+  section.locked { opacity: .45; pointer-events: none; }
+  h2 { margin: 0 0 12px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  h2 .n { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; }
+
+  .services { display: grid; gap: 8px; }
+  .svc { display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left;
+    border: 1.5px solid var(--line); background: #fff; border-radius: 12px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+  .svc small { display: block; color: var(--muted); font-size: 13px; }
+  .svc .price { font-weight: 600; white-space: nowrap; }
+  .svc.on { border-color: var(--accent); background: var(--accent-soft); }
+
+  .dates { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity; }
+  .date { flex: 0 0 64px; scroll-snap-align: start; border: 1.5px solid var(--line); background: #fff; border-radius: 12px;
+    padding: 8px 0; text-align: center; font: inherit; color: inherit; cursor: pointer; }
+  .date .w { font-size: 12px; color: var(--muted); }
+  .date .d { font-size: 18px; font-weight: 600; }
+  .date .t { font-size: 11px; color: var(--muted); height: 14px; }
+  .date.on { border-color: var(--accent); background: var(--accent); color: #fff; }
+  .date.on .w, .date.on .t { color: #fff; }
+  .date:disabled { opacity: .4; cursor: not-allowed; background: #f4f1ef; }
+
+  .slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .slot { border: 1.5px solid var(--line); background: #fff; border-radius: 10px; padding: 10px 0; font: inherit; color: inherit; cursor: pointer; }
+  .slot.on { border-color: var(--accent); background: var(--accent); color: #fff; }
+  .hint { color: var(--muted); font-size: 14px; margin: 4px 0 0; }
+
+  label { display: block; font-size: 14px; margin: 10px 0 4px; color: var(--muted); }
+  input, textarea { width: 100%; font: inherit; color: inherit; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; }
+  input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  textarea { min-height: 70px; resize: vertical; }
+  .privacy { font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,.96); border-top: 1px solid var(--line);
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); backdrop-filter: blur(8px); }
+  .bar .in { max-width: 560px; margin: 0 auto; display: flex; gap: 12px; align-items: center; }
+  .bar .sum { flex: 1; font-size: 13px; color: var(--muted); min-width: 0; }
+  .bar .sum b { color: var(--ink); display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .btn { border: 0; background: var(--accent); color: #fff; font: inherit; font-weight: 600; border-radius: 12px; padding: 12px 22px; cursor: pointer; white-space: nowrap; }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+
+  .err { color: var(--danger); font-size: 14px; margin-top: 8px; min-height: 1em; }
+  .loading { color: var(--muted); padding: 60px 0; text-align: center; }
+
+  .done { text-align: center; padding: 28px 18px; }
+  .done .ok { width: 64px; height: 64px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 34px; line-height: 64px; margin: 0 auto 12px; }
+  .done h2 { justify-content: center; font-size: 20px; }
+  .done dl { text-align: left; display: grid; grid-template-columns: 84px 1fr; gap: 6px 8px; margin: 18px 0; font-size: 15px; }
+  .done dt { color: var(--muted); }
+  .done dd { margin: 0; }
+  .code { font-family: ui-monospace, Menlo, monospace; font-size: 18px; letter-spacing: .08em; font-weight: 700; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="loading" class="loading">載入中…</div>
+
+  <div id="app" hidden>
+    <header>
+      <h1 id="shopName"></h1>
+      <p id="intro"></p>
+      <div class="meta"><span id="address"></span><a id="phone"></a></div>
+    </header>
+
+    <section id="s1">
+      <h2><span class="n">1</span>選擇服務</h2>
+      <div class="services" id="services"></div>
+    </section>
+
+    <section id="s2" class="locked">
+      <h2><span class="n">2</span>選擇日期</h2>
+      <div class="dates" id="dates"></div>
+    </section>
+
+    <section id="s3" class="locked">
+      <h2><span class="n">3</span>選擇時間</h2>
+      <div class="slots" id="slots"></div>
+      <p class="hint" id="slotHint">請先選擇日期</p>
+    </section>
+
+    <section id="s4" class="locked">
+      <h2><span class="n">4</span>聯絡資料</h2>
+      <label for="name">姓名 *</label>
+      <input id="name" autocomplete="name" maxlength="30" placeholder="王小明">
+      <label for="tel">手機 *</label>
+      <input id="tel" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="0912345678">
+      <label for="note">備註（選填）</label>
+      <textarea id="note" maxlength="200" placeholder="例如：想做的款式、需要卸甲…"></textarea>
+      <p class="privacy">您的姓名與電話僅用於本次預約聯繫，不會提供給第三方。</p>
+      <div class="err" id="err"></div>
+    </section>
+  </div>
+
+  <section id="done" class="done" hidden>
+    <div class="ok">✓</div>
+    <h2>預約成功！</h2>
+    <p class="hint">請截圖保存，當天報上姓名即可</p>
+    <dl>
+      <dt>預約編號</dt><dd class="code" id="dId"></dd>
+      <dt>日期</dt><dd id="dDate"></dd>
+      <dt>時間</dt><dd id="dTime"></dd>
+      <dt>服務</dt><dd id="dSvc"></dd>
+      <dt>姓名</dt><dd id="dName"></dd>
+    </dl>
+    <p class="hint" id="dContact"></p>
+    <button class="btn ghost" id="again">再預約一筆</button>
+  </section>
+</div>
+
+<div class="bar" id="bar" hidden>
+  <div class="in">
+    <div class="sum"><b id="sumMain">尚未選擇服務</b><span id="sumSub">請依序完成 1～4</span></div>
+    <button class="btn" id="submit" disabled>確認預約</button>
+  </div>
+</div>
+
+<script>
+  /* 呼叫後端：在 Google Apps Script 上用 google.script.run，在展示版用 MockApi */
+  function api(fn) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    return new Promise(function (resolve, reject) {
+      if (window.google && google.script && google.script.run) {
+        var r = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+        r[fn].apply(r, args);
+      } else if (window.MockApi) {
+        setTimeout(function () {
+          try { resolve(MockApi[fn].apply(null, args)); } catch (e) { reject(e); }
+        }, 250);
+      } else {
+        reject(new Error('無法連線到伺服器'));
+      }
+    });
+  }
+  function msg(e) { return String((e && e.message) || e).replace(/^(Exception|Error):\s*/, ''); }
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) { var x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; }
+  var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+  function addDays(d, n) { var t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
+  function wd(d) { return new Date(d + 'T00:00:00Z').getUTCDay(); }
+  function pretty(d) { var p = d.split('-'); return Number(p[1]) + '/' + Number(p[2]) + '（' + WEEK[wd(d)] + '）'; }
+  function money(n) { return '$' + Number(n).toLocaleString(); }
+
+  var cfg, state = { svc: null, date: null, time: null };
+
+  function soften(hex) {
+    var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    var mix = function (c) { return Math.round(c + (255 - c) * 0.88); };
+    return 'rgb(' + mix(r) + ',' + mix(g) + ',' + mix(b) + ')';
+  }
+
+  api('getPublicConfig').then(function (c) {
+    cfg = c;
+    document.documentElement.style.setProperty('--accent', c.themeColor);
+    document.documentElement.style.setProperty('--accent-soft', soften(c.themeColor));
+    document.title = c.shopName + '｜線上預約';
+    $('shopName').textContent = c.shopName;
+    $('intro').textContent = c.intro;
+    $('address').textContent = c.address ? '📍 ' + c.address : '';
+    if (c.phone) { $('phone').textContent = '📞 ' + c.phone; $('phone').href = 'tel:' + c.phone.replace(/[^\d+]/g, ''); }
+    renderServices();
+    renderDates();
+    $('loading').hidden = true; $('app').hidden = false; $('bar').hidden = false;
+  }).catch(function (e) { $('loading').textContent = '載入失敗：' + msg(e); });
+
+  function renderServices() {
+    var box = $('services'); box.innerHTML = '';
+    if (!cfg.services.length) { box.appendChild(el('p', 'hint', '目前沒有開放預約的服務')); return; }
+    cfg.services.forEach(function (s) {
+      var b = el('button', 'svc'); b.type = 'button';
+      var left = el('span', null, s.name); left.appendChild(el('small', null, '約 ' + s.duration + ' 分鐘'));
+      b.appendChild(left); b.appendChild(el('span', 'price', money(s.price)));
+      b.onclick = function () {
+        state.svc = s; state.time = null;
+        Array.prototype.forEach.call(box.children, function (x) { x.classList.toggle('on', x === b); });
+        $('s2').classList.remove('locked');
+        if (state.date) loadSlots(); else $('dates').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        update();
+      };
+      box.appendChild(b);
+    });
+  }
+
+  function renderDates() {
+    var box = $('dates'); box.innerHTML = '';
+    for (var i = 0; i < cfg.maxDays; i++) {
+      (function (d) {
+        var closed = cfg.offDays.indexOf(wd(d)) !== -1 || cfg.closedDates.indexOf(d) !== -1;
+        var b = el('button', 'date'); b.type = 'button'; b.disabled = closed; b.dataset.date = d;
+        b.appendChild(el('div', 'w', i === 0 ? '今天' : i === 1 ? '明天' : '週' + WEEK[wd(d)]));
+        b.appendChild(el('div', 'd', Number(d.slice(5, 7)) + '/' + Number(d.slice(8))));
+        b.appendChild(el('div', 't', closed ? '公休' : ''));
+        b.onclick = function () {
+          state.date = d; state.time = null;
+          Array.prototype.forEach.call(box.children, function (x) { x.classList.toggle('on', x === b); });
+          loadSlots(); update();
+        };
+        box.appendChild(b);
+      })(addDays(cfg.today, i));
+    }
+  }
+
+  var slotReq = 0;
+  function loadSlots() {
+    var box = $('slots'), hint = $('slotHint'), my = ++slotReq;
+    $('s3').classList.remove('locked');
+    box.innerHTML = ''; hint.hidden = false; hint.textContent = '查詢空檔中…';
+    api('getAvailableSlots', state.date, state.svc.id).then(function (list) {
+      if (my !== slotReq) return;
+      if (!list.length) { hint.textContent = '這天已額滿或不開放，請換一天'; return; }
+      hint.hidden = true;
+      list.forEach(function (t) {
+        var b = el('button', 'slot', t); b.type = 'button';
+        b.onclick = function () {
+          state.time = t;
+          Array.prototype.forEach.call(box.children, function (x) { x.classList.toggle('on', x === b); });
+          $('s4').classList.remove('locked'); update();
+          if (!$('name').value) $('name').focus({ preventScroll: true });
+          $('s4').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+        box.appendChild(b);
+      });
+      $('s3').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }).catch(function (e) { if (my === slotReq) hint.textContent = '查詢失敗：' + msg(e); });
+  }
+
+  function formOk() {
+    return $('name').value.trim() && /^\+?\d{8,15}$/.test($('tel').value.replace(/[\s\-()]/g, ''));
+  }
+
+  function update() {
+    var s = state;
+    $('sumMain').textContent = s.svc ? s.svc.name + '・' + money(s.svc.price) : '尚未選擇服務';
+    $('sumSub').textContent = s.date ? pretty(s.date) + (s.time ? ' ' + s.time : '・請選時間') : (s.svc ? '請選擇日期' : '請依序完成 1～4');
+    $('submit').disabled = !(s.svc && s.date && s.time && formOk());
+    if (!s.time) $('s4').classList.add('locked');
+  }
+  ['name', 'tel', 'note'].forEach(function (id) { $(id).addEventListener('input', function () { $('err').textContent = ''; update(); }); });
+
+  $('submit').onclick = function () {
+    var btn = this; btn.disabled = true; btn.textContent = '送出中…'; $('err').textContent = '';
+    api('createBooking', {
+      serviceId: state.svc.id, date: state.date, time: state.time,
+      name: $('name').value, phone: $('tel').value, note: $('note').value,
+    }).then(function (r) {
+      $('dId').textContent = r.id; $('dDate').textContent = pretty(r.date);
+      $('dTime').textContent = r.time + '～' + r.end; $('dSvc').textContent = r.serviceName + '（' + money(r.price) + '）';
+      $('dName').textContent = r.name;
+      $('dContact').textContent = cfg.phone ? '如需更改或取消，請來電 ' + cfg.phone : '';
+      $('app').hidden = true; $('bar').hidden = true; $('done').hidden = false; window.scrollTo(0, 0);
+    }).catch(function (e) {
+      $('err').textContent = msg(e);
+      if (/時段/.test(msg(e))) { state.time = null; loadSlots(); }
+    }).then(function () { btn.textContent = '確認預約'; update(); });
+  };
+
+  $('again').onclick = function () {
+    state = { svc: null, date: null, time: null };
+    ['name', 'tel', 'note'].forEach(function (id) { $(id).value = ''; });
+    renderServices(); renderDates(); $('slots').innerHTML = ''; $('slotHint').hidden = false; $('slotHint').textContent = '請先選擇日期';
+    ['s2', 's3', 's4'].forEach(function (id) { $(id).classList.add('locked'); });
+    $('done').hidden = true; $('app').hidden = false; $('bar').hidden = false; update(); window.scrollTo(0, 0);
+  };
+</script>
+</body>
+</html>

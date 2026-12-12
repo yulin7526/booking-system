@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>管理後台</title>
+<style>
+  :root { --accent: #b5655b; --ink: #2b2522; --muted: #8a7f7a; --line: #ece5e1; --bg: #faf7f5; --card: #fff;
+    --ok: #2e7d4f; --warn: #b7791f; --danger: #c0392b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.5;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 60px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  h1 { font-size: 20px; margin: 0; }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  input, select { font: inherit; border: 1.5px solid var(--line); border-radius: 10px; padding: 9px 11px; background: #fff; color: inherit; }
+  input:focus { outline: none; border-color: var(--accent); }
+  .btn { border: 0; background: var(--accent); color: #fff; font: inherit; font-weight: 600; border-radius: 10px; padding: 9px 16px; cursor: pointer; }
+  .btn.sm { padding: 5px 10px; font-size: 13px; font-weight: 500; }
+  .btn.line { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .btn.ok { background: var(--ok); } .btn.warn { background: var(--warn); } .btn.danger { background: #fff; color: var(--danger); border: 1px solid #f0c9c4; }
+  .btn:disabled { opacity: .5; }
+
+  .login { max-width: 340px; margin: 12vh auto 0; text-align: center; }
+  .login input { width: 100%; margin: 14px 0 10px; text-align: center; }
+  .login .btn { width: 100%; }
+  .err { color: var(--danger); font-size: 14px; min-height: 1.4em; margin-top: 8px; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+  .stat .v { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .k { font-size: 12px; color: var(--muted); }
+  @media (max-width: 520px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tab { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 14px; cursor: pointer; color: inherit; }
+  .tab.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .day { font-weight: 700; margin: 16px 0 8px; display: flex; gap: 8px; align-items: baseline; }
+  .day .muted { font-weight: 400; }
+  .bk { display: grid; grid-template-columns: 64px 1fr; gap: 4px 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .bk:first-of-type { border-top: 0; }
+  .bk .time { font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .bk .time small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+  .bk .who a { color: var(--accent); text-decoration: none; }
+  .bk .note { grid-column: 2; font-size: 13px; color: var(--muted); }
+  .bk .act { grid-column: 2; display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+  .bk.dim .time, .bk.dim .who { opacity: .5; text-decoration: line-through; }
+  .badge { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; margin-left: 6px; vertical-align: 1px; }
+  .b-已預約 { background: #eef2fb; color: #3b5bab; } .b-已完成 { background: #e8f4ed; color: var(--ok); }
+  .b-已取消 { background: #f3f3f3; color: #888; } .b-未到 { background: #fbf1e2; color: var(--warn); }
+  .empty { text-align: center; color: var(--muted); padding: 30px 0; }
+
+  .closed-form { display: flex; gap: 8px; flex-wrap: wrap; }
+  .closed-form input[type=text] { flex: 1; min-width: 120px; }
+  .closed-list { margin-top: 10px; }
+  .closed-list div { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="loginView" class="card login">
+    <h1>🔒 管理後台</h1>
+    <input id="pw" type="password" placeholder="請輸入管理密碼" autocomplete="current-password">
+    <button class="btn" id="loginBtn">登入</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+
+  <div id="mainView" hidden>
+    <div class="top">
+      <div><h1 id="shop"></h1><div class="muted">預約管理後台</div></div>
+      <div><button class="btn line sm" id="refresh">↻ 重新整理</button> <button class="btn line sm" id="logout">登出</button></div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="v" id="stToday">–</div><div class="k">今日待服務</div></div>
+      <div class="stat"><div class="v" id="stUp">–</div><div class="k">未來所有預約</div></div>
+      <div class="stat"><div class="v" id="stDone">–</div><div class="k">本月已完成</div></div>
+      <div class="stat"><div class="v" id="stRev">–</div><div class="k">本月營收</div></div>
+    </div>
+
+    <div class="card">
+      <div class="tabs" id="tabs">
+        <button class="tab on" data-r="today">今天</button>
+        <button class="tab" data-r="tomorrow">明天</button>
+        <button class="tab" data-r="week">7 天內</button>
+        <button class="tab" data-r="future">全部未來</button>
+        <button class="tab" data-r="past">過去 30 天</button>
+      </div>
+      <div id="list"><div class="empty">載入中…</div></div>
+    </div>
+
+    <div class="card">
+      <h2>休假日設定</h2>
+      <div class="muted" style="margin-bottom:8px">臨時休假、出國、過年等，加入後客人就無法預約那一天（每週固定公休請到試算表「設定」修改）</div>
+      <div class="closed-form">
+        <input type="date" id="cDate">
+        <input type="text" id="cNote" placeholder="說明（選填），例如：過年">
+        <button class="btn sm" id="cAdd">加入</button>
+      </div>
+      <div class="err" id="cErr"></div>
+      <div class="closed-list" id="cList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function api(fn) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    return new Promise(function (resolve, reject) {
+      if (window.google && google.script && google.script.run) {
+        var r = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+        r[fn].apply(r, args);
+      } else if (window.MockApi) {
+        setTimeout(function () { try { resolve(MockApi[fn].apply(null, args)); } catch (e) { reject(e); } }, 200);
+      } else reject(new Error('無法連線到伺服器'));
+    });
+  }
+  function msg(e) { return String((e && e.message) || e).replace(/^(Exception|Error):\s*/, ''); }
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) { var x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; }
+  var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+  function addDays(d, n) { var t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
+  function pretty(d) { var p = d.split('-'); return Number(p[1]) + '/' + Number(p[2]) + '（週' + WEEK[new Date(d + 'T00:00:00Z').getUTCDay()] + '）'; }
+
+  var PW_KEY = 'booking_admin_pw', pw = sessionStorage.getItem(PW_KEY) || '', today, range = 'today';
+
+  function login(p) {
+    $('loginBtn').disabled = true; $('loginErr').textContent = '';
+    return api('adminLogin', p).then(function (info) {
+      pw = p; sessionStorage.setItem(PW_KEY, p); today = info.today;
+      document.documentElement.style.setProperty('--accent', info.themeColor);
+      $('shop').textContent = info.shopName; document.title = info.shopName + '｜管理後台';
+      $('loginView').hidden = true; $('mainView').hidden = false;
+      $('cDate').min = today;
+      reloadAll();
+    }).catch(function (e) {
+      sessionStorage.removeItem(PW_KEY); $('loginErr').textContent = msg(e);
+    }).then(function () { $('loginBtn').disabled = false; });
+  }
+  $('loginBtn').onclick = function () { login($('pw').value); };
+  $('pw').onkeydown = function (e) { if (e.key === 'Enter') login($('pw').value); };
+  $('logout').onclick = function () { sessionStorage.removeItem(PW_KEY); location.reload(); };
+  $('refresh').onclick = function () { reloadAll(); };
+  if (pw) login(pw);
+
+  function reloadAll() { loadStats(); loadList(); loadClosed(); }
+
+  function loadStats() {
+    api('adminGetStats', pw).then(function (s) {
+      $('stToday').textContent = s.todayCount; $('stUp').textContent = s.upcomingCount;
+      $('stDone').textContent = s.monthDone; $('stRev').textContent = '$' + s.monthRevenue.toLocaleString();
+    }).catch(function () {});
+  }
+
+  $('tabs').onclick = function (e) {
+    var t = e.target.closest('.tab'); if (!t) return;
+    range = t.dataset.r;
+    Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle('on', x === t); });
+    loadList();
+  };
+
+  function rangeDates() {
+    switch (range) {
+      case 'today': return [today, today];
+      case 'tomorrow': var t = addDays(today, 1); return [t, t];
+      case 'week': return [today, addDays(today, 6)];
+      case 'future': return [today, ''];
+      case 'past': return [addDays(today, -30), addDays(today, -1)];
+    }
+  }
+
+  var listReq = 0;
+  function loadList() {
+    var r = rangeDates(), my = ++listReq, box = $('list');
+    box.innerHTML = '<div class="empty">載入中…</div>';
+    api('adminGetBookings', pw, r[0], r[1]).then(function (list) {
+      if (my !== listReq) return;
+      if (range === 'past') list.reverse();
+      box.innerHTML = '';
+      if (!list.length) { box.appendChild(el('div', 'empty', '這段期間沒有預約')); return; }
+      var lastDate = null, group;
+      list.forEach(function (b) {
+        if (b.date !== lastDate) {
+          lastDate = b.date;
+          var count = list.filter(function (x) { return x.date === b.date && x.status !== '已取消'; }).length;
+          var h = el('div', 'day', pretty(b.date)); h.appendChild(el('span', 'muted', count + ' 筆'));
+          box.appendChild(h); group = el('div'); box.appendChild(group);
+        }
+        group.appendChild(renderBooking(b));
+      });
+    }).catch(function (e) {
+      if (my !== listReq) return;
+      box.innerHTML = ''; box.appendChild(el('div', 'empty', '載入失敗：' + msg(e)));
+    });
+  }
+
+  function renderBooking(b) {
+    var row = el('div', 'bk' + (b.status === '已取消' ? ' dim' : ''));
+    var tm = el('div', 'time', b.start); tm.appendChild(el('small', null, '至 ' + b.end)); row.appendChild(tm);
+    var who = el('div', 'who');
+    who.appendChild(el('b', null, b.name + ' '));
+    var tel = el('a', null, b.phone); tel.href = 'tel:' + b.phone; who.appendChild(tel);
+    who.appendChild(document.createTextNode('・' + b.service + '・$' + Number(b.price).toLocaleString()));
+    who.appendChild(el('span', 'badge b-' + b.status, b.status));
+    row.appendChild(who);
+    if (b.note) row.appendChild(el('div', 'note', '📝 ' + b.note));
+    row.appendChild(el('div', 'note', '#' + b.id + '・' + b.createdAt + ' 建立'));
+
+    var act = el('div', 'act');
+    function btn(text, cls, status, ask) {
+      var x = el('button', 'btn sm ' + cls, text);
+      x.onclick = function () {
+        if (ask && !confirm(ask)) return;
+        x.disabled = true;
+        api('adminUpdateStatus', pw, b.id, status).then(function () { loadList(); loadStats(); })
+          .catch(function (e) { alert(msg(e)); x.disabled = false; });
+      };
+      act.appendChild(x);
+    }
+    if (b.status === '已預約') {
+      btn('✓ 完成', 'ok', '已完成');
+      btn('未到', 'warn', '未到', '確定標記「' + b.name + '」為未到？');
+      btn('取消預約', 'danger', '已取消', '確定取消「' + b.name + '」' + pretty(b.date) + ' ' + b.start + ' 的預約？取消後該時段會重新開放。');
+    } else {
+      btn('改回已預約', 'line', '已預約');
+    }
+    row.appendChild(act);
+    return row;
+  }
+
+  function loadClosed() {
+    api('adminGetClosedDates', pw).then(function (list) {
+      var box = $('cList'); box.innerHTML = '';
+      if (!list.length) { box.appendChild(el('div', 'muted', '目前沒有設定休假日')); return; }
+      list.forEach(function (c) {
+        var row = el('div'); row.appendChild(el('span', null, pretty(c.date) + (c.note ? '　' + c.note : '')));
+        var x = el('button', 'btn sm danger', '刪除');
+        x.onclick = function () { x.disabled = true; api('adminRemoveClosedDate', pw, c.date).then(loadClosed); };
+        row.appendChild(x); box.appendChild(row);
+      });
+    });
+  }
+  $('cAdd').onclick = function () {
+    var d = $('cDate').value; $('cErr').textContent = '';
+    if (!d) { $('cErr').textContent = '請選擇日期'; return; }
+    api('adminAddClosedDate', pw, d, $('cNote').value).then(function () {
+      $('cDate').value = ''; $('cNote').value = ''; loadClosed();
+    }).catch(function (e) { $('cErr').textContent = msg(e); });
+  };
+</script>
+</body>
+</html>

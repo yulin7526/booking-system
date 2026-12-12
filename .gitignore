@@ -1,0 +1,7 @@
+node_modules/
+.DS_Store
+*.log
+.clasp.json
+
+# 私人文件，不放上 GitHub
+銷售指南.md
