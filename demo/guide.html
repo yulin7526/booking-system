@@ -16,7 +16,7 @@
   .hero .links { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
   .hero a { color: var(--accent); background: #fff; text-decoration: none; font-weight: 600; padding: 10px 18px; border-radius: 10px; }
   .hero a.ghost { background: transparent; color: #fff; border: 1.5px solid #fff9; }
-  nav { position: sticky; top: 0; z-index: 1; background: #fffffff2; border-bottom: 1px solid var(--line); overflow-x: auto; backdrop-filter: blur(6px); scrollbar-width: none; }
+  nav { position: -webkit-sticky; position: sticky; top: 0; z-index: 1; background: #fffffff2; border-bottom: 1px solid var(--line); overflow-x: auto; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   nav::-webkit-scrollbar { display: none; }
   nav .in { display: flex; max-width: 760px; margin: 0 auto; padding: 0 10px; }
   /* 置中：用 auto 邊距而不是 justify-content:center，手機上放不下時才能滑到第一個連結 */
@@ -177,16 +177,25 @@
 </main>
 <script>
 {
-  const links = [...document.querySelectorAll('nav a')];
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return;
-    links.forEach(a => {
-      const on = a.getAttribute('href') === '#' + e.target.id;
-      a.classList.toggle('on', on);
-      if (on) a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    });
-  }), { rootMargin: '-60px 0px -70% 0px' });
-  document.querySelectorAll('main section').forEach(sec => io.observe(sec));
+  const nav = document.querySelector('nav');
+  const links = Array.prototype.slice.call(nav.querySelectorAll('a'));
+  // 只橫向捲動導覽列本身，不動到整頁（舊版 Safari 的 scrollIntoView 會讓整頁跳動）
+  const reveal = a => {
+    const l = a.offsetLeft, r = l + a.offsetWidth;
+    if (l < nav.scrollLeft) nav.scrollLeft = l - 10;
+    else if (r > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = r - nav.clientWidth + 10;
+  };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(a => {
+        const on = a.getAttribute('href') === '#' + e.target.id;
+        a.classList.toggle('on', on);
+        if (on) reveal(a);
+      });
+    }), { rootMargin: '-60px 0px -70% 0px' });
+    Array.prototype.forEach.call(document.querySelectorAll('main section'), sec => io.observe(sec));
+  }
 }
 </script>
 </body>

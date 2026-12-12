@@ -17,10 +17,14 @@
   h2 { font-size: 16px; margin: 0 0 10px; }
   .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
   .muted { color: var(--muted); font-size: 13px; }
-  input, select { font: inherit; border: 1.5px solid var(--line); border-radius: 10px; padding: 9px 11px; background: #fff; color: inherit; }
+  /* 輸入框至少 16px，iPhone 點擊時才不會自動放大畫面 */
+  input, select { font: inherit; font-size: 16px; border: 1.5px solid var(--line); border-radius: 10px; padding: 9px 11px; background: #fff; color: inherit; }
   input:focus { outline: none; border-color: var(--accent); }
   .btn { border: 0; background: var(--accent); color: #fff; font: inherit; font-weight: 600; border-radius: 10px; padding: 9px 16px; cursor: pointer; }
   .btn.sm { padding: 5px 10px; font-size: 13px; font-weight: 500; }
+  button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  /* 觸控螢幕：按鈕加大，手指比較好按 */
+  @media (pointer: coarse) { .btn.sm { min-height: 38px; padding: 7px 12px; font-size: 14px; } .tab { min-height: 38px; } }
   .btn.line { background: #fff; color: var(--ink); border: 1px solid var(--line); }
   .btn.ok { background: var(--ok); } .btn.warn { background: var(--warn); } .btn.danger { background: #fff; color: var(--danger); border: 1px solid #f0c9c4; }
   .btn:disabled { opacity: .5; }
