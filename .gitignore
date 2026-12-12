@@ -7,3 +7,6 @@ node_modules/
 銷售指南.md
 一週成交計畫.md
 客戶追蹤.csv
+
+# 每家店的 QR Code（含店家網址），不放上 GitHub
+qr-output/

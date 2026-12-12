@@ -1,0 +1,15 @@
+{
+  "name": "booking-system",
+  "private": true,
+  "description": "小店線上預約系統的工具腳本",
+  "scripts": {
+    "test": "node demo-build/test.js",
+    "build-demo": "python3 demo-build/build.py",
+    "qr": "node tools/make-qr.js"
+  },
+  "devDependencies": {
+    "jsqr": "1.4.0",
+    "pngjs": "7.0.0",
+    "qrcode": "1.5.4"
+  }
+}
