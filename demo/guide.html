@@ -48,6 +48,20 @@
   details { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 8px 0; }
   summary { cursor: pointer; font-weight: 600; }
   details p { margin: 8px 0 0; color: var(--muted); }
+  /* 實際畫面：手機左右滑動，電腦排成一排 */
+  .shots { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 14px; margin: 0 -2px; -webkit-overflow-scrolling: touch; }
+  .shot { flex: 0 0 68%; scroll-snap-align: start; margin: 0; }
+  .shot img, .sheet-shot img { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--line); background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.07); }
+  .shot figcaption, .sheet-shot figcaption { margin-top: 8px; font-size: 14px; color: var(--muted); line-height: 1.5; }
+  .shot figcaption b, .sheet-shot figcaption b { display: block; color: var(--ink); font-size: 15px; }
+  .sheet-shot { margin: 18px 0 0; }
+  .sheet-shot .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .sheet-shot .scroll img { min-width: 560px; }
+  .swipe { font-size: 13px; color: var(--muted); margin: -4px 0 6px; }
+  @media (min-width: 700px) {
+    .shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
+    .swipe { display: none; }
+  }
   footer { color: var(--muted); font-size: 14px; padding: 24px 0; }
   a { color: var(--accent); }
 </style>
@@ -69,6 +83,7 @@
 </div></div>
 
 <nav><div class="in">
+  <a href="#screens">實際畫面</a>
   <a href="#customer">客人怎麼預約</a>
   <a href="#owner">老闆怎麼用</a>
   <a href="#change">修改設定</a>
@@ -79,6 +94,24 @@
 </div></nav>
 
 <main>
+<section id="screens">
+  <h2>實際畫面</h2>
+  <p>以下是店家上線後，客人和老闆在手機上會看到的畫面（範例資料）。</p>
+  <p class="swipe">← 左右滑動看更多 →</p>
+  <div class="shots">
+    <figure class="shot"><img src="screens/1-book.jpg" width="780" height="1328" loading="lazy" alt="客人預約頁：上方是店名、介紹和電話，下面列出服務項目、時長和價格"><figcaption><b>① 客人選服務</b>點開預約連結就能看到</figcaption></figure>
+    <figure class="shot"><img src="screens/2-time.jpg" width="780" height="1328" loading="lazy" alt="選擇時間和填寫聯絡資料的畫面，底部顯示已選的服務和時間"><figcaption><b>② 選時間、填資料</b>約滿的時段自動消失</figcaption></figure>
+    <figure class="shot"><img src="screens/3-done.jpg" width="780" height="1328" loading="lazy" alt="預約成功畫面，顯示預約編號、日期、時間、服務和姓名"><figcaption><b>③ 預約成功</b>顯示預約編號，請客人截圖</figcaption></figure>
+    <figure class="shot"><img src="screens/4-admin.jpg" width="780" height="1328" loading="lazy" alt="老闆後台：上方是今日、未來預約數和本月營收，下面依日期列出預約和完成、未到、取消按鈕"><figcaption><b>④ 老闆的後台</b>看預約、按完成，看本月營收</figcaption></figure>
+  </div>
+  <figure class="sheet-shot">
+    <div class="scroll"><img src="screens/5-sheet.jpg" width="1050" height="437" loading="lazy" alt="Google 試算表的「預約」工作表示意圖，每一列是一筆預約，包含日期、時間、服務、金額、姓名、電話和狀態"></div>
+    <figcaption><b>⑤ 所有資料都在您的 Google 試算表</b>每筆預約一列，隨時可以查看或下載備份。（示意圖，實際是 Google 試算表的畫面）</figcaption>
+  </figure>
+  <p class="swipe" style="margin-top:8px">試算表可以左右滑動</p>
+  <p>上線後，頁面最上方還會有一條 Google 的灰色提示「此應用程式由 Google Apps Script 使用者建立」。這條是 Google 固定顯示的，不代表有問題。</p>
+</section>
+
 <section id="customer">
   <h2>客人怎麼預約（不用下載、不用註冊）</h2>
   <ol class="steps">

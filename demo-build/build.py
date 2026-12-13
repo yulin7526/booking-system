@@ -38,4 +38,5 @@ for kid, preset in presets.items():
 (out_root / 'guide.html').write_text((root / 'demo-build/guide.html').read_text())
 import shutil
 shutil.copy(root / 'demo-build/assets/demo-qr.svg', out_root / 'demo-qr.svg')
+shutil.copytree(root / 'demo-build/assets/screens', out_root / 'screens', dirs_exist_ok=True)
 print('wrote demo/guide.html, demo/demo-qr.svg')
